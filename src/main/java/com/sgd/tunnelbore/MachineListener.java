@@ -1,9 +1,7 @@
 package com.sgd.tunnelbore;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -12,7 +10,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Dropper;
 import org.bukkit.block.data.type.Switch;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,8 +20,6 @@ import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockRedstoneEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
@@ -69,41 +64,6 @@ public class MachineListener implements Listener {
             }
         }
         return total;
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onDropperInventoryClick(InventoryClickEvent event) {
-        if (plugin.isPluginDisabled()) return;
-        if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (!(event.getView().getTopInventory().getHolder() instanceof Dropper dropper)) return;
-        scheduleDropperDetectionCheck(player, dropper);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onDropperInventoryDrag(InventoryDragEvent event) {
-        if (plugin.isPluginDisabled()) return;
-        if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (!(event.getView().getTopInventory().getHolder() instanceof Dropper dropper)) return;
-        scheduleDropperDetectionCheck(player, dropper);
-    }
-
-    private void scheduleDropperDetectionCheck(Player player, Dropper dropper) {
-        int beforeCount = count1DTriggerItems(dropper);
-        Block block = dropper.getBlock();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline()) return;
-            if (block.getType() != Material.DROPPER || !(block.getState() instanceof Dropper liveDropper)) {
-                return;
-            }
-            int afterCount = count1DTriggerItems(liveDropper);
-            if (afterCount > beforeCount) {
-                player.sendMessage(Component.text(
-                        "TunnelBore dropper detected at " + block.getX() + ", " + block.getY() + ", " + block.getZ()
-                                + " (" + afterCount + " items).",
-                        NamedTextColor.GREEN
-                ));
-            }
-        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -183,13 +143,16 @@ public class MachineListener implements Listener {
         World from = event.getFrom();
         World to = event.getPlayer().getWorld();
 
-        // Leaving Overworld -> Nether: halt machine & begin simulated priming
+        // Leaving Overworld -> Nether: halt machine & start simulated priming
         if (from.getEnvironment() == World.Environment.NORMAL && to.getEnvironment() == World.Environment.NETHER) {
             Location origin = lastPortalOrigin.remove(event.getPlayer().getUniqueId());
             double radius = plugin.getConfig().getDouble("portal-detection-radius", 48.0);
             BoreSessionManager.BoreSession armed = (origin != null)
                     ? plugin.getSessionManager().findArmedNear(origin, radius)
-                    : plugin.getSessionManager().findAnyArmedInWorld(from);
+                    : null;
+            if (armed == null) {
+                armed = plugin.getSessionManager().findAnyArmedInWorld(from);
+            }
             if (armed != null) {
                 plugin.getSessionManager().transitionToPriming(armed);
             }
@@ -222,6 +185,9 @@ public class MachineListener implements Listener {
     private void triggerSpectatorStopNear(Location loc) {
         double radius = plugin.getConfig().getDouble("portal-detection-radius", 48.0);
         BoreSessionManager.BoreSession armed = plugin.getSessionManager().findArmedNear(loc, radius);
+        if (armed == null && loc.getWorld() != null) {
+            armed = plugin.getSessionManager().findAnyArmedInWorld(loc.getWorld());
+        }
         if (armed != null) {
             plugin.getSessionManager().transitionToPriming(armed);
         }

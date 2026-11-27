@@ -77,7 +77,7 @@ public class BoreSessionManager {
     }
 
     public void startArmedSession(Location dropperLoc, BlockFace forward, int itemCount) {
-        int blocksPerItem = plugin.getConfig().getInt("overworld-1d.blocks-per-item", 675);
+        int blocksPerItem = plugin.getConfig().getInt("overworld-1d.blocks-per-item", 750);
         double minsPerItem = plugin.getConfig().getDouble("overworld-1d.priming-minutes-per-item", 10.0);
         int effectiveItems = Math.max(1, itemCount - 1);
         int plannedLength = effectiveItems * blocksPerItem;
@@ -368,7 +368,7 @@ public class BoreSessionManager {
             BoreSession s = new BoreSession(
                     keyFor(loc), loc, forward,
                     yaml.getInt(base + ".initialItems", 2),
-                    yaml.getInt(base + ".totalPlannedBlocks", 675),
+                    yaml.getInt(base + ".totalPlannedBlocks", 750),
                     yaml.getLong(base + ".remainingPrimingTicks", 0L)
             );
             s.prePortalExplosions = yaml.getInt(base + ".prePortalExplosions", 0);

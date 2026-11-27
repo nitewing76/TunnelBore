@@ -6,10 +6,8 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.TNTPrimed;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.Vector;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -210,11 +208,7 @@ public class TunnelCarver {
         holdChunkAreaForFluids(world, chunkX, chunkZ);
 
         Location spawnLoc = new Location(world, bp.x(), bp.y(), bp.z());
-        world.spawn(spawnLoc, TNTPrimed.class, tnt -> {
-            tnt.setFuseTicks(1);
-            tnt.setGravity(false);
-            tnt.setVelocity(new Vector(0, 0, 0));
-        });
+        world.createExplosion(spawnLoc, 4.0f, false, true);
     }
 
     public void spawnPendingDrops(World world, List<PendingDrop> drops) {

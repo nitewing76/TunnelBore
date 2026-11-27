@@ -53,7 +53,7 @@ public class TunnelBoreCommand implements CommandExecutor, TabCompleter {
             case "test" -> {
                 if (!(sender instanceof Player player)) return true;
                 if (plugin.isPluginDisabled()) return true;
-                handleTest(player);
+                handleTest(player, args);
                 return true;
             }
             case "check" -> {
@@ -67,14 +67,20 @@ public class TunnelBoreCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private void handleTest(Player player) {
+    private void handleTest(Player player, String[] args) {
         Block target = player.getTargetBlockExact(32);
         if (target == null) {
             player.sendMessage(Component.text("No target block in crosshair.", NamedTextColor.RED));
             return;
         }
 
-        int length = plugin.getConfig().getInt("overworld-1d.blocks-per-item", 675);
+        int length = 150;
+        if (args.length >= 2) {
+            try {
+                length = Math.max(30, Integer.parseInt(args[1]));
+            } catch (NumberFormatException ignored) {
+            }
+        }
         double spacing = TunnelCarver.VANILLA_DETONATION_SPACING;
         int realTntEnd = plugin.getConfig().getInt("overworld-1d.real-tnt-end-blocks", 30);
 
@@ -97,11 +103,12 @@ public class TunnelBoreCommand implements CommandExecutor, TabCompleter {
                 NamedTextColor.GREEN
         ));
 
+        final int finalLength = length;
         TunnelCarver.ActiveCarveJob job = new TunnelCarver.ActiveCarveJob(target.getWorld(), points, 0, false);
         plugin.getTunnelCarver().startJob(job, 1L, 2L, 3, () -> {
-            plugin.getLogger().info("TunnelBore test complete (" + length + " blocks).");
+            plugin.getLogger().info("TunnelBore test complete (" + finalLength + " blocks).");
             if (player.isOnline()) {
-                player.sendMessage(Component.text("Test tunnel complete (" + length + " blocks).", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("Test tunnel complete (" + finalLength + " blocks).", NamedTextColor.GREEN));
             }
         });
     }
