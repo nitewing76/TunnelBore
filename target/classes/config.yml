@@ -1,0 +1,11 @@
+# Master enable switch (toggled by /tunnelbore toggle)
+enabled: true
+
+# Radius (in blocks) around the bore to detect portal exit or spectator test mode
+portal-detection-radius: 48
+
+# Measured 1D Overworld tunnel parameters (from vanilla 26.3 tnt_explosions.csv)
+overworld-1d:
+  blocks-per-item: 675
+  priming-minutes-per-item: 10.0
+  real-tnt-end-blocks: 30

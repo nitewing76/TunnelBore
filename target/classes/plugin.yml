@@ -1,0 +1,17 @@
+name: TunnelBore
+version: '1.0'
+main: com.sgd.tunnelbore.TunnelBorePlugin
+api-version: '26.3'
+authors: [NiteLyfe]
+description: Pseudo-tunnel bore mimicking Dark's 1D and 2D mining cannons.
+
+commands:
+  tunnelbore:
+    description: Manage and test TunnelBore
+    usage: /tunnelbore <toggle|reload|test|check>
+    permission: tunnelbore.admin
+
+permissions:
+  tunnelbore.admin:
+    description: Full access to TunnelBore commands
+    default: op
