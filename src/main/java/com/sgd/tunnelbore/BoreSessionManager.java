@@ -146,7 +146,7 @@ public class BoreSessionManager {
         }
         session.state = State.PRIMING;
         plugin.getLogger().info("TunnelBore entering PRIMING for " + session.id
-                + " (prePortalExplosions=" + session.prePortalExplosions + ").");
+                + " (plannedLength=" + session.totalPlannedBlocks + ", prePortalExplosions=" + session.prePortalExplosions + ").");
         turnOffLeverAndClearTnt(session);
         moveDropperItemsToChest(session);
         schedulePrimingAndCarving(session);
