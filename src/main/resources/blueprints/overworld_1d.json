@@ -12,7 +12,7 @@
     "dy": -18,
     "dz": 2
   },
-  "tunnelStartDistance": 13,
+  "tunnelStartDistance": 18,
   "centroidOffsetX": 0.188,
   "centroidOffsetY": -0.439,
   "outputChestOffsets": [

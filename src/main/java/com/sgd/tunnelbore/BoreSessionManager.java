@@ -211,9 +211,8 @@ public class BoreSessionManager {
         double spacing = TunnelCarver.VANILLA_DETONATION_SPACING;
         int realTntEnd = plugin.getConfig().getInt("overworld-1d.real-tnt-end-blocks", 30);
 
-        // 1 TNT per 0.931-block step (from vanilla tnt_explosions.csv)
-        double prePortalBlocks = session.prePortalExplosions * spacing;
-        int adjustedLength = Math.max(16, (int) Math.round(session.totalPlannedBlocks - prePortalBlocks));
+        // Keep full planned tunnel length from the wall face (pre-portal TNT only hits the entrance)
+        int adjustedLength = Math.max(16, session.totalPlannedBlocks);
 
         Location tunnelStart = computeTunnelStart(session, bp);
 
